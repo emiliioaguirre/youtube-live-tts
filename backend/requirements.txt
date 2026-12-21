@@ -1,7 +1,7 @@
 # Web framework
-fastapi>=0.167.0,<1.0.0
+fastapi>=0.168.3,<1.0.0
 pydantic>=2.14.4,<3.0.0
-uvicorn>=0.56.0,<1.0.0
+uvicorn>=0.58.0,<1.0.0
 python-dotenv>=1.2.4,<2.0.0
 httpx>=0.29.0,<1.0.0
 
@@ -9,7 +9,7 @@ httpx>=0.29.0,<1.0.0
 pytchat>=0.5.5,<1.0.0
 
 # Text-to-Speech
-elevenlabs>=2.82.0,<3.0.0
+elevenlabs>=2.85.0,<3.0.0
 
 # Audio playback
 sounddevice>=0.5.6,<1.0.0
