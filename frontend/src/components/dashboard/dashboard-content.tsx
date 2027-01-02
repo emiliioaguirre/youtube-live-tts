@@ -12,8 +12,8 @@ export function DashboardContent() {
   const isDesktop = useIsDesktop();
 
   return (
-    <div className="w-full overflow-visible p-4 flex-1 min-h-0 flex flex-col relative">
-      <div className="mx-auto w-full flex flex-col flex-1 min-h-0 gap-6">
+    <div className="w-full overflow-y-auto lg:overflow-visible p-4 flex-1 min-h-0 flex flex-col relative">
+      <div className="mx-auto w-full flex flex-col flex-1 lg:min-h-0 gap-6">
         <div id="onboarding-stats-container" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0">
           {stats.map((stat) => (
             <StatCard
@@ -36,9 +36,11 @@ export function DashboardContent() {
             maxLeftWidth={70}
           />
         ) : (
-          <div className="flex flex-col gap-6 flex-1 min-h-0 overflow-hidden">
+          <div className="flex flex-col gap-6">
             <SettingsCard />
-            <MessagesCard />
+            <div className="h-96">
+              <MessagesCard />
+            </div>
           </div>
         )}
       </div>

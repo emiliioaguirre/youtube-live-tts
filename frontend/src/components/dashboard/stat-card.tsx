@@ -80,7 +80,7 @@ export function StatCard({ value, icon, status }: StatCardProps) {
           {status && (
             <span
               className={cn(
-                "size-2 rounded-full",
+                "size-2 shrink-0 rounded-full",
                 status === "active" ? "bg-green-500" : "bg-muted-foreground"
               )}
             />
@@ -88,10 +88,10 @@ export function StatCard({ value, icon, status }: StatCardProps) {
           {typeof value === "number" ? (
             <NumberFlow
               value={value}
-              className="text-2xl font-medium text-foreground"
+              className="text-2xl lg:text-lg xl:text-2xl font-medium text-foreground"
             />
           ) : (
-            <p className="text-2xl font-medium text-foreground">{displayValue}</p>
+            <p className="text-2xl lg:text-lg xl:text-2xl font-medium text-foreground">{displayValue}</p>
           )}
         </div>
       </div>
