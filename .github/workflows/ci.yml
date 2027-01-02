@@ -37,6 +37,9 @@ jobs:
       - name: Audit dependencies
         run: bun run test:audit && bun run audit
 
+      - name: Test Dependabot automerge rules
+        run: bun test ../scripts/dependabot-automerge.test.mjs
+
       - name: Lint
         run: bun run lint
 
