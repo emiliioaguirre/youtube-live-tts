@@ -13,6 +13,9 @@ updates:
       timezone: America/Mexico_City
     commit-message:
       prefix: chore(deps)
+    # Gives bad or compromised releases time to be caught before automerge.
+    cooldown:
+      default-days: 7
     groups:
       frontend-minor-and-patch:
         patterns: ["*"]
@@ -31,6 +34,9 @@ updates:
       timezone: America/Mexico_City
     commit-message:
       prefix: chore(deps)
+    # Gives bad or compromised releases time to be caught before automerge.
+    cooldown:
+      default-days: 7
     groups:
       backend:
         patterns: ["*"]

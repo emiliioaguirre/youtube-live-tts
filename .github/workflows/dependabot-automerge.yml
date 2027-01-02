@@ -19,6 +19,7 @@ jobs:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
       github.event.workflow_run.head_repository.full_name == github.repository
 
     steps:
@@ -49,7 +50,7 @@ jobs:
           fi
 
           others=$(gh api --paginate "repos/$GH_REPO/pulls/$number/commits" \
-            --jq '.[] | select(.author.login != "dependabot[bot]" or (.commit.verification.verified | not)) | .sha')
+            --jq '.[] | select(.author.login != "dependabot[bot]" or .committer.login != "web-flow" or (.commit.verification.verified | not)) | .sha')
           if [ -n "$others" ]; then
             echo "PR $number has commits that are not from Dependabot" >> "$GITHUB_STEP_SUMMARY"
             exit 0
