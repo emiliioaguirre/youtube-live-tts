@@ -1,0 +1,65 @@
+name: Dependabot automerge
+
+# Dependabot runs get a read-only token, so the merge happens here once CI
+# passes. GitHub always runs this file from main, never from the PR.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: ['dependabot/**']
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    name: Merge minor and patch updates
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Merge if every update is minor or patch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # Only an open Dependabot PR to development, still on the tested commit.
+          number=$(gh pr list --state open --base development --head "$HEAD_BRANCH" \
+            --json number,author,headRefOid,isCrossRepository \
+            --jq '.[] | select(.author.login == "app/dependabot" and .headRefOid == env.HEAD_SHA and (.isCrossRepository | not)) | .number')
+          if [ -z "$number" ]; then
+            echo "No matching Dependabot PR for $HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          others=$(gh api --paginate "repos/$GH_REPO/pulls/$number/commits" \
+            --jq '.[] | select(.author.login != "dependabot[bot]" or (.commit.verification.verified | not)) | .sha')
+          if [ -n "$others" ]; then
+            echo "PR $number has commits that are not from Dependabot" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          gh api --paginate --slurp "repos/$GH_REPO/pulls/$number/files" | jq 'add' > "$RUNNER_TEMP/files.json"
+          if ! bun scripts/dependabot-automerge.mjs < "$RUNNER_TEMP/files.json" > "$RUNNER_TEMP/blockers.txt"; then
+            { echo "PR $number needs manual review:"; cat "$RUNNER_TEMP/blockers.txt"; } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          gh pr merge "$number" --squash --delete-branch --match-head-commit "$HEAD_SHA"
+          echo "Merged PR $number" >> "$GITHUB_STEP_SUMMARY"
